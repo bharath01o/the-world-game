@@ -4,10 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>India 3D Interactive Map</title>
+    <title>Realistic India 3D Map</title>
 
-    <link rel="stylesheet"
-        href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
+    <link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css"
+          rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
 </head>
@@ -15,23 +15,27 @@
 
     <div id="map"></div>
 
-    <div class="header">
-        <h2>🇮🇳 INDIA 3D MAP</h2>
-        <p>Explore India in 3D</p>
+    <div class="top-panel">
+        <h2>🇮🇳 INDIA EXPLORER</h2>
+        <p>Realistic 3D Satellite Map</p>
     </div>
 
-    <div class="controls">
-        <button id="zoomIn">＋ Zoom In</button>
-        <button id="zoomOut">－ Zoom Out</button>
+    <div class="map-controls">
+        <button id="zoomIn">＋</button>
+        <button id="zoomOut">－</button>
         <button id="tilt">3D View</button>
-        <button id="reset">Reset India</button>
+        <button id="reset">India</button>
     </div>
 
-    <div class="info">
-        <span>🌍 3D Terrain View</span>
-        <span>🏙️ Buildings</span>
+    <div class="bottom-panel">
+        <span>🛰️ Satellite</span>
+        <span>🏙️ 3D Buildings</span>
         <span>🛣️ Roads</span>
     </div>
+
+    <div id="loading">Loading India map...</div>
+
+    <div id="error"></div>
 
     <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
     <script src="game.js"></script>
