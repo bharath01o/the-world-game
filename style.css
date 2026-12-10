@@ -5,7 +5,8 @@
     box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
     width: 100%;
     height: 100%;
     overflow: hidden;
@@ -20,16 +21,22 @@ html, body {
     height: 100%;
 }
 
+/* Header */
+
 .top-panel {
     position: absolute;
     top: 18px;
     left: 18px;
     z-index: 5;
+
     padding: 15px 20px;
+
     color: white;
     background: rgba(12, 22, 35, 0.9);
+
     border: 1px solid #52677d;
     border-radius: 12px;
+
     backdrop-filter: blur(10px);
 }
 
@@ -43,36 +50,50 @@ html, body {
     color: #c0d7e8;
 }
 
+/* Map controls */
+
 .map-controls {
     position: absolute;
     z-index: 5;
-    top: 145px;
+
+    top: 140px;
     left: 18px;
+
     display: flex;
     flex-direction: column;
     gap: 9px;
 }
 
 .map-controls button {
-    width: 48px;
-    min-height: 43px;
+    min-width: 105px;
+    padding: 12px;
+
     border: 1px solid #627b91;
     border-radius: 9px;
+
     background: #172c42;
     color: white;
-    font-size: 17px;
+
+    font-size: 13px;
     cursor: pointer;
+
+    transition: 0.2s;
 }
 
 .map-controls button:hover {
     background: #087dbb;
+    transform: scale(1.04);
 }
+
+/* Bottom information */
 
 .bottom-panel {
     position: absolute;
     bottom: 20px;
     left: 18px;
+
     z-index: 5;
+
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
@@ -80,31 +101,80 @@ html, body {
 
 .bottom-panel span {
     padding: 10px 13px;
+
     border-radius: 8px;
+
     color: white;
     background: rgba(12, 22, 35, 0.9);
+
     font-size: 12px;
 }
 
-#loading, #error {
+/* Loading */
+
+#loading {
     position: absolute;
     z-index: 10;
+
     top: 50%;
     left: 50%;
+
     transform: translate(-50%, -50%);
-    color: white;
-    background: #142b40;
+
     padding: 15px 22px;
+
     border-radius: 10px;
+
+    background: #142b40;
+    color: white;
 }
+
+/* Error */
 
 #error {
     display: none;
+
+    position: absolute;
+    z-index: 10;
+
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
     max-width: 90%;
+    padding: 15px;
+
     color: #ffbaba;
+    background: #142b40;
+
+    border-radius: 10px;
 }
 
-@media(max-width: 600px) {
+/* Popup */
+
+.maplibregl-popup-content {
+    padding: 14px;
+    border-radius: 10px;
+    font-family: Arial, sans-serif;
+}
+
+.street-link {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 9px 12px;
+
+    background: #087dbb;
+    color: white;
+
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
     .top-panel {
         top: 10px;
         left: 10px;
@@ -113,6 +183,11 @@ html, body {
     .map-controls {
         top: 125px;
         left: 10px;
+    }
+
+    .map-controls button {
+        padding: 10px;
+        font-size: 12px;
     }
 
     .bottom-panel {
