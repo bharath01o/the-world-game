@@ -6,3 +6,8 @@ canvas { display: block; cursor: crosshair; }
 #stars { position: absolute; top: 14px; right: 20px; font-size: 30px; letter-spacing: 4px; color: #fc0; }
 #help { position: absolute; bottom: 14px; right: 18px; font-size: 13px; opacity: .8; }
 #wasted { display: none; position: fixed; inset: 0; align-items: center; justify-content: center; background: #000a; color: #c11; font-size: 90px; font-weight: 900; letter-spacing: 8px; }
+
+#money { position: absolute; top: 52px; right: 20px; font-size: 26px; font-weight: 700; color: #6e6; }
+#weapon { position: absolute; top: 44px; left: 18px; font-size: 18px; font-weight: 600; }
+#clock { position: absolute; top: 78px; right: 20px; font-size: 16px; opacity: .85; }
+#mission { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); background: #000a; padding: 8px 16px; border-radius: 6px; font-size: 16px; color: #fd0; }
