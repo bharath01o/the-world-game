@@ -1,20 +1,40 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Open City - Top-Down Sandbox</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India 3D Interactive Map</title>
+
+    <link rel="stylesheet"
+        href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
+
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="game"></canvas>
-<div id="hud">
-  <div id="hpbox"><div id="hp"></div></div>
-  <div id="stars"></div>
-  <div id="money"></div><div id="weapon"></div><div id="clock"></div><div id="mission"></div>
-  <div id="help">WASD move/drive · Shift run · Mouse aim · Click shoot · F enter/exit car · Space handbrake · 1/2/3 weapons</div>
-</div>
-<div id="wasted">WASTED</div>
-<script src="game.js"></script>
+
+    <div id="map"></div>
+
+    <div class="header">
+        <h2>🇮🇳 INDIA 3D MAP</h2>
+        <p>Explore India in 3D</p>
+    </div>
+
+    <div class="controls">
+        <button id="zoomIn">＋ Zoom In</button>
+        <button id="zoomOut">－ Zoom Out</button>
+        <button id="tilt">3D View</button>
+        <button id="reset">Reset India</button>
+    </div>
+
+    <div class="info">
+        <span>🌍 3D Terrain View</span>
+        <span>🏙️ Buildings</span>
+        <span>🛣️ Roads</span>
+    </div>
+
+    <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+    <script src="game.js"></script>
+
 </body>
 </html>
