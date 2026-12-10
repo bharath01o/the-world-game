@@ -17,31 +17,39 @@
 
 <body>
 
-    <!-- Main Map -->
     <div id="map"></div>
 
     <!-- Header -->
-    <div class="top-panel">
+    <header class="top-panel">
         <h2>🇮🇳 INDIA EXPLORER</h2>
-        <p>3D Satellite Map | States | Districts</p>
-    </div>
+        <p>Realistic 3D Satellite Map</p>
+    </header>
 
     <!-- Map Controls -->
     <div class="map-controls">
 
         <button id="zoomIn">＋ Zoom In</button>
-
         <button id="zoomOut">－ Zoom Out</button>
-
-        <button id="tilt">3D View</button>
-
+        <button id="tilt">3D / 2D View</button>
         <button id="reset">India</button>
-
         <button id="streetView">Street View</button>
 
     </div>
 
-    <!-- Bottom Information -->
+    <!-- Search -->
+    <div class="search-panel">
+
+        <input
+            type="text"
+            id="locationSearch"
+            placeholder="Search city or location..."
+        >
+
+        <button id="searchButton">Search</button>
+
+    </div>
+
+    <!-- Map information -->
     <div class="bottom-panel">
 
         <span>🛰️ Satellite</span>
@@ -60,7 +68,7 @@
     <!-- Error -->
     <div id="error"></div>
 
-    <!-- Street View Window -->
+    <!-- Street View overlay -->
     <div id="streetViewPanel" class="street-view-panel">
 
         <div class="street-header">
@@ -74,17 +82,20 @@
         <iframe
             id="streetFrame"
             src="about:blank"
+            title="Google Street View"
+            allow="fullscreen"
             allowfullscreen
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade">
+            loading="eager"
+            referrerpolicy="strict-origin-when-cross-origin">
         </iframe>
+
+        <div id="streetStatus"></div>
 
     </div>
 
     <!-- Libraries -->
     <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
 
-    <!-- Main JavaScript -->
     <script src="game.js"></script>
 
 </body>
