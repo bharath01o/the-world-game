@@ -2,6 +2,20 @@
 const loading = document.getElementById("loading");
 const errorBox = document.getElementById("error");
 
+const streetPanel = document.getElementById("streetViewPanel");
+const streetFrame = document.getElementById("streetFrame");
+
+// ======================================
+// GOOGLE MAPS API KEY
+// ======================================
+
+// Replace with your Google Maps Embed API key.
+const GOOGLE_MAPS_API_KEY = "YOUR_GOOGLE_MAPS_API_KEY";
+
+// ======================================
+// VARIABLES
+// ======================================
+
 let selectedLocation = {
     lng: 77.5946,
     lat: 12.9716
@@ -20,14 +34,16 @@ const map = new maplibregl.Map({
     container: "map",
 
     style: {
+
         version: 8,
 
-        // Required for text labels
-        glyphs: "https://fonts.openmaptiles.org/{fontstack}/{range}.pbf",
+        glyphs:
+            "https://fonts.openmaptiles.org/{fontstack}/{range}.pbf",
 
         sources: {
 
             satellite: {
+
                 type: "raster",
 
                 tiles: [
@@ -37,33 +53,48 @@ const map = new maplibregl.Map({
                 tileSize: 256,
                 minzoom: 0,
                 maxzoom: 19,
+
                 attribution: "Imagery © Esri"
+
             }
 
         },
 
         layers: [
+
             {
                 id: "satellite",
+
                 type: "raster",
+
                 source: "satellite",
+
                 paint: {
                     "raster-fade-duration": 0
                 }
+
             }
+
         ]
+
     },
 
     center: [82.8, 22.5],
+
     zoom: 4,
+
     pitch: 45,
+
     bearing: -10,
 
     minZoom: 3,
+
     maxZoom: 20,
+
     maxPitch: 80,
 
     renderWorldCopies: false
+
 });
 
 // Navigation
@@ -89,12 +120,15 @@ map.on("load", () => {
     loading.textContent = "Loading map data...";
 
     map.once("idle", () => {
+
         loading.style.display = "none";
+
     });
 
-    // Loading fallback
     setTimeout(() => {
+
         loading.style.display = "none";
+
     }, 12000);
 
     addRoadsAndBuildings();
@@ -104,7 +138,7 @@ map.on("load", () => {
 });
 
 // ======================================
-// ROADS AND BUILDINGS
+// ROADS AND 3D BUILDINGS
 // ======================================
 
 function addRoadsAndBuildings() {
@@ -118,6 +152,7 @@ function addRoadsAndBuildings() {
     });
 
     // Roads
+
     map.addLayer({
 
         id: "india-roads",
@@ -133,22 +168,37 @@ function addRoadsAndBuildings() {
         paint: {
 
             "line-color": [
+
                 "match",
+
                 ["get", "class"],
+
                 "motorway", "#ffb84d",
+
                 "trunk", "#ffe0a0",
+
                 "primary", "#fff1cf",
+
                 "secondary", "#ffffff",
+
                 "#eeeeee"
+
             ],
 
             "line-width": [
+
                 "interpolate",
+
                 ["linear"],
+
                 ["zoom"],
+
                 7, 0.5,
+
                 12, 1.5,
+
                 17, 4
+
             ],
 
             "line-opacity": 0.9
@@ -157,7 +207,8 @@ function addRoadsAndBuildings() {
 
     });
 
-    // 3D buildings
+    // Buildings
+
     map.addLayer({
 
         id: "india-buildings",
@@ -175,17 +226,27 @@ function addRoadsAndBuildings() {
             "fill-extrusion-color": "#d1c9b9",
 
             "fill-extrusion-height": [
+
                 "coalesce",
+
                 ["to-number", ["get", "render_height"]],
+
                 ["to-number", ["get", "height"]],
+
                 8
+
             ],
 
             "fill-extrusion-base": [
+
                 "coalesce",
+
                 ["to-number", ["get", "render_min_height"]],
+
                 ["to-number", ["get", "min_height"]],
+
                 0
+
             ],
 
             "fill-extrusion-opacity": 0.9
@@ -197,7 +258,7 @@ function addRoadsAndBuildings() {
 }
 
 // ======================================
-// ADMINISTRATIVE BOUNDARY DATA
+// GET BOUNDARY DATA
 // ======================================
 
 async function getBoundaryData(level) {
@@ -208,7 +269,9 @@ async function getBoundaryData(level) {
     const response = await fetch(metadataURL);
 
     if (!response.ok) {
-        throw new Error("Could not download boundary metadata");
+
+        throw new Error("Boundary metadata unavailable");
+
     }
 
     const metadata = await response.json();
@@ -216,7 +279,9 @@ async function getBoundaryData(level) {
     const geoResponse = await fetch(metadata.gjDownloadURL);
 
     if (!geoResponse.ok) {
-        throw new Error("Could not download GeoJSON");
+
+        throw new Error("Boundary GeoJSON unavailable");
+
     }
 
     return await geoResponse.json();
@@ -224,31 +289,7 @@ async function getBoundaryData(level) {
 }
 
 // ======================================
-// FIND NAME FIELD
-// ======================================
-
-function getNameField(properties) {
-
-    const possibleFields = [
-        "shapeName",
-        "NAME_1",
-        "NAME_2",
-        "name",
-        "NAME",
-        "admin",
-        "district",
-        "state"
-    ];
-
-    return possibleFields.find(field => {
-        return typeof properties[field] === "string" &&
-               properties[field].trim() !== "";
-    });
-
-}
-
-// ======================================
-// LOAD STATES
+// STATE BOUNDARIES
 // ======================================
 
 async function loadStateBoundaries() {
@@ -265,11 +306,15 @@ async function loadStateBoundaries() {
         );
 
         map.addSource("india-states", {
+
             type: "geojson",
+
             data: geojson
+
         });
 
-        // State boundaries
+        // State borders
+
         map.addLayer({
 
             id: "state-outlines",
@@ -279,14 +324,19 @@ async function loadStateBoundaries() {
             source: "india-states",
 
             paint: {
+
                 "line-color": "#ffffff",
+
                 "line-width": 2,
+
                 "line-opacity": 1
+
             }
 
         });
 
-        // State labels
+        // State names
+
         map.addLayer({
 
             id: "state-labels",
@@ -298,24 +348,39 @@ async function loadStateBoundaries() {
             layout: {
 
                 "text-field": [
+
                     "coalesce",
+
                     ["get", "shapeName"],
+
                     ["get", "NAME_1"],
+
                     ["get", "name"],
+
                     ["get", "NAME"],
+
                     ""
+
                 ],
 
                 "text-font": ["Noto Sans Regular"],
 
                 "text-size": [
+
                     "interpolate",
+
                     ["linear"],
+
                     ["zoom"],
+
                     3, 10,
+
                     5, 13,
+
                     8, 16,
+
                     12, 18
+
                 ],
 
                 "text-allow-overlap": true,
@@ -344,18 +409,18 @@ async function loadStateBoundaries() {
 
         stateLoaded = true;
 
-        console.log("States loaded!");
+        console.log("State names loaded");
 
     } catch (error) {
 
-        console.error("State error:", error);
+        console.error("State loading error:", error);
 
     }
 
 }
 
 // ======================================
-// LOAD DISTRICTS
+// DISTRICT BOUNDARIES
 // ======================================
 
 async function loadDistrictBoundaries() {
@@ -379,7 +444,8 @@ async function loadDistrictBoundaries() {
 
         });
 
-        // District boundaries
+        // District outlines
+
         map.addLayer({
 
             id: "district-outlines",
@@ -403,6 +469,7 @@ async function loadDistrictBoundaries() {
         });
 
         // District names
+
         map.addLayer({
 
             id: "district-labels",
@@ -416,24 +483,39 @@ async function loadDistrictBoundaries() {
             layout: {
 
                 "text-field": [
+
                     "coalesce",
+
                     ["get", "shapeName"],
+
                     ["get", "NAME_2"],
+
                     ["get", "name"],
+
                     ["get", "NAME"],
+
                     ""
+
                 ],
 
                 "text-font": ["Noto Sans Regular"],
 
                 "text-size": [
+
                     "interpolate",
+
                     ["linear"],
+
                     ["zoom"],
+
                     6, 9,
+
                     9, 12,
+
                     13, 15,
+
                     17, 17
+
                 ],
 
                 "text-allow-overlap": true,
@@ -458,11 +540,11 @@ async function loadDistrictBoundaries() {
 
         districtLoaded = true;
 
-        console.log("Districts loaded!");
+        console.log("District names loaded");
 
     } catch (error) {
 
-        console.error("District error:", error);
+        console.error("District loading error:", error);
 
     }
 
@@ -551,7 +633,38 @@ document.getElementById("reset").onclick = () => {
 };
 
 // ======================================
-// SELECT LOCATION
+// STREET VIEW INSIDE WEBSITE
+// ======================================
+
+function openStreetView(lat, lng) {
+
+    if (
+        !GOOGLE_MAPS_API_KEY ||
+        GOOGLE_MAPS_API_KEY === "YOUR_GOOGLE_MAPS_API_KEY"
+    ) {
+
+        alert(
+            "Please add your Google Maps Embed API key in game.js"
+        );
+
+        return;
+
+    }
+
+    const url =
+        "https://www.google.com/maps/embed/v1/streetview" +
+        "?key=" + encodeURIComponent(GOOGLE_MAPS_API_KEY) +
+        "&location=" + encodeURIComponent(lat + "," + lng) +
+        "&heading=0&pitch=0&fov=90";
+
+    streetFrame.src = url;
+
+    streetPanel.style.display = "block";
+
+}
+
+// ======================================
+// MAP CLICK AND POPUP
 // ======================================
 
 map.on("click", (event) => {
@@ -573,26 +686,28 @@ map.on("click", (event) => {
     const coordinates = document.createElement("p");
 
     coordinates.textContent =
-        `${selectedLocation.lat.toFixed(5)}, ${selectedLocation.lng.toFixed(5)}`;
+        selectedLocation.lat.toFixed(5) +
+        ", " +
+        selectedLocation.lng.toFixed(5);
 
-    const link = document.createElement("a");
+    const button = document.createElement("button");
 
-    link.className = "street-link";
+    button.textContent = "Open Street View";
 
-    link.textContent = "Open Google Street View";
+    button.onclick = () => {
 
-    link.href =
-        `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${selectedLocation.lat},${selectedLocation.lng}`;
+        openStreetView(
+            selectedLocation.lat,
+            selectedLocation.lng
+        );
 
-    link.target = "_blank";
-
-    link.rel = "noopener noreferrer";
+    };
 
     popupContent.appendChild(title);
 
     popupContent.appendChild(coordinates);
 
-    popupContent.appendChild(link);
+    popupContent.appendChild(button);
 
     new maplibregl.Popup()
 
@@ -605,15 +720,27 @@ map.on("click", (event) => {
 });
 
 // ======================================
-// STREET VIEW
+// STREET VIEW BUTTON
 // ======================================
 
 document.getElementById("streetView").onclick = () => {
 
-    const url =
-        `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${selectedLocation.lat},${selectedLocation.lng}`;
+    openStreetView(
+        selectedLocation.lat,
+        selectedLocation.lng
+    );
 
-    window.open(url, "_blank", "noopener,noreferrer");
+};
+
+// ======================================
+// CLOSE STREET VIEW
+// ======================================
+
+document.getElementById("closeStreetView").onclick = () => {
+
+    streetPanel.style.display = "none";
+
+    streetFrame.src = "about:blank";
 
 };
 
