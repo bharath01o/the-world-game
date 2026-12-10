@@ -8,8 +8,8 @@
     <title>India 3D Explorer</title>
 
     <link
-        href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css"
         rel="stylesheet"
+        href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css"
     >
 
     <link rel="stylesheet" href="style.css">
@@ -17,33 +17,74 @@
 
 <body>
 
+    <!-- Main Map -->
     <div id="map"></div>
 
+    <!-- Header -->
     <div class="top-panel">
         <h2>🇮🇳 INDIA EXPLORER</h2>
         <p>3D Satellite Map | States | Districts</p>
     </div>
 
+    <!-- Map Controls -->
     <div class="map-controls">
+
         <button id="zoomIn">＋ Zoom In</button>
+
         <button id="zoomOut">－ Zoom Out</button>
+
         <button id="tilt">3D View</button>
+
         <button id="reset">India</button>
+
         <button id="streetView">Street View</button>
+
     </div>
 
+    <!-- Bottom Information -->
     <div class="bottom-panel">
+
         <span>🛰️ Satellite</span>
         <span>🏙️ 3D Buildings</span>
         <span>🛣️ Roads</span>
-        <span>📍 State Names</span>
-        <span>🗺️ District Names</span>
+        <span>📍 States</span>
+        <span>🗺️ Districts</span>
+
     </div>
 
-    <div id="loading">Loading India Map...</div>
+    <!-- Loading -->
+    <div id="loading">
+        Loading India Map...
+    </div>
+
+    <!-- Error -->
     <div id="error"></div>
 
+    <!-- Street View Window -->
+    <div id="streetViewPanel" class="street-view-panel">
+
+        <div class="street-header">
+
+            <h3>🌍 Google Street View</h3>
+
+            <button id="closeStreetView">✕ Close</button>
+
+        </div>
+
+        <iframe
+            id="streetFrame"
+            src="about:blank"
+            allowfullscreen
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+
+    </div>
+
+    <!-- Libraries -->
     <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+
+    <!-- Main JavaScript -->
     <script src="game.js"></script>
 
 </body>
