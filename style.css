@@ -1,0 +1,8 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #111; font-family: "Segoe UI", Arial, sans-serif; }
+canvas { display: block; cursor: crosshair; }
+#hud { position: fixed; inset: 0; pointer-events: none; color: #fff; text-shadow: 0 2px 4px #000; }
+#hpbox { position: absolute; top: 18px; left: 18px; width: 220px; height: 16px; background: #0008; border: 2px solid #fff; border-radius: 4px; overflow: hidden; }
+#hp { height: 100%; width: 100%; background: linear-gradient(#e33, #a11); transition: width .1s; }
+#stars { position: absolute; top: 14px; right: 20px; font-size: 30px; letter-spacing: 4px; color: #fc0; }
+#help { position: absolute; bottom: 14px; right: 18px; font-size: 13px; opacity: .8; }
+#wasted { display: none; position: fixed; inset: 0; align-items: center; justify-content: center; background: #000a; color: #c11; font-size: 90px; font-weight: 900; letter-spacing: 8px; }
