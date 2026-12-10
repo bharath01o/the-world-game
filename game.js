@@ -11,9 +11,9 @@ let districtLoaded = false;
 let stateLoaded = false;
 let is3D = true;
 
-// ========================================
-// CREATE MAP
-// ========================================
+// ======================================
+// MAP INITIALIZATION
+// ======================================
 
 const map = new maplibregl.Map({
 
@@ -21,6 +21,9 @@ const map = new maplibregl.Map({
 
     style: {
         version: 8,
+
+        // Required for text labels
+        glyphs: "https://fonts.openmaptiles.org/{fontstack}/{range}.pbf",
 
         sources: {
 
@@ -34,80 +37,65 @@ const map = new maplibregl.Map({
                 tileSize: 256,
                 minzoom: 0,
                 maxzoom: 19,
-
                 attribution: "Imagery © Esri"
             }
 
         },
 
         layers: [
-
             {
                 id: "satellite",
                 type: "raster",
                 source: "satellite",
-
                 paint: {
                     "raster-fade-duration": 0
                 }
             }
-
         ]
     },
 
     center: [82.8, 22.5],
-
     zoom: 4,
-
     pitch: 45,
-
     bearing: -10,
 
     minZoom: 3,
-
     maxZoom: 20,
-
     maxPitch: 80,
 
     renderWorldCopies: false
-
 });
 
-// Navigation controls
-
+// Navigation
 map.addControl(
     new maplibregl.NavigationControl(),
     "top-right"
 );
 
-// Scale control
-
+// Scale
 map.addControl(
     new maplibregl.ScaleControl(),
     "bottom-right"
 );
 
-// ========================================
-// MAP LOAD
-// ========================================
+// ======================================
+// MAP LOADED
+// ======================================
 
 map.on("load", () => {
 
-    console.log("India map loaded");
+    console.log("India map loaded!");
 
-    loading.textContent = "Loading map imagery...";
+    loading.textContent = "Loading map data...";
 
     map.once("idle", () => {
         loading.style.display = "none";
     });
 
-    // Fallback if tiles are slow
-
+    // Loading fallback
     setTimeout(() => {
         loading.style.display = "none";
     }, 12000);
-
-    // Add data layers
 
     addRoadsAndBuildings();
 
@@ -115,9 +103,9 @@ map.on("load", () => {
 
 });
 
-// ========================================
+// ======================================
 // ROADS AND BUILDINGS
-// ========================================
+// ======================================
 
 function addRoadsAndBuildings() {
 
@@ -129,8 +117,7 @@ function addRoadsAndBuildings() {
 
     });
 
-    // Road network
-
+    // Roads
     map.addLayer({
 
         id: "india-roads",
@@ -146,37 +133,22 @@ function addRoadsAndBuildings() {
         paint: {
 
             "line-color": [
-
                 "match",
-
                 ["get", "class"],
-
                 "motorway", "#ffb84d",
-
                 "trunk", "#ffe0a0",
-
                 "primary", "#fff1cf",
-
                 "secondary", "#ffffff",
-
                 "#eeeeee"
-
             ],
 
             "line-width": [
-
                 "interpolate",
-
                 ["linear"],
-
                 ["zoom"],
-
                 7, 0.5,
-
                 12, 1.5,
-
                 17, 4
-
             ],
 
             "line-opacity": 0.9
@@ -186,7 +158,6 @@ function addRoadsAndBuildings() {
     });
 
     // 3D buildings
-
     map.addLayer({
 
         id: "india-buildings",
@@ -204,27 +175,17 @@ function addRoadsAndBuildings() {
             "fill-extrusion-color": "#d1c9b9",
 
             "fill-extrusion-height": [
-
                 "coalesce",
-
                 ["to-number", ["get", "render_height"]],
-
                 ["to-number", ["get", "height"]],
-
                 8
-
             ],
 
             "fill-extrusion-base": [
-
                 "coalesce",
-
                 ["to-number", ["get", "render_min_height"]],
-
                 ["to-number", ["get", "min_height"]],
-
                 0
-
             ],
 
             "fill-extrusion-opacity": 0.9
@@ -235,9 +196,9 @@ function addRoadsAndBuildings() {
 
 }
 
-// ========================================
-// LOAD ADMINISTRATIVE DATA
-// ========================================
+// ======================================
+// ADMINISTRATIVE BOUNDARY DATA
+// ======================================
 
 async function getBoundaryData(level) {
 
@@ -247,7 +208,7 @@ async function getBoundaryData(level) {
     const response = await fetch(metadataURL);
 
     if (!response.ok) {
-        throw new Error("Boundary metadata unavailable");
+        throw new Error("Could not download boundary metadata");
     }
 
     const metadata = await response.json();
@@ -255,37 +216,60 @@ async function getBoundaryData(level) {
     const geoResponse = await fetch(metadata.gjDownloadURL);
 
     if (!geoResponse.ok) {
-        throw new Error("GeoJSON unavailable");
+        throw new Error("Could not download GeoJSON");
     }
 
     return await geoResponse.json();
 
 }
 
-// ========================================
-// STATE BOUNDARIES
-// ========================================
+// ======================================
+// FIND NAME FIELD
+// ======================================
+
+function getNameField(properties) {
+
+    const possibleFields = [
+        "shapeName",
+        "NAME_1",
+        "NAME_2",
+        "name",
+        "NAME",
+        "admin",
+        "district",
+        "state"
+    ];
+
+    return possibleFields.find(field => {
+        return typeof properties[field] === "string" &&
+               properties[field].trim() !== "";
+    });
+
+}
+
+// ======================================
+// LOAD STATES
+// ======================================
 
 async function loadStateBoundaries() {
 
     if (stateLoaded) return;
 
-    stateLoaded = true;
-
     try {
 
         const geojson = await getBoundaryData("ADM1");
 
+        console.log(
+            "State properties:",
+            geojson.features[0]?.properties
+        );
+
         map.addSource("india-states", {
-
             type: "geojson",
-
             data: geojson
-
         });
 
-        // State outlines
-
+        // State boundaries
         map.addLayer({
 
             id: "state-outlines",
@@ -295,19 +279,14 @@ async function loadStateBoundaries() {
             source: "india-states",
 
             paint: {
-
                 "line-color": "#ffffff",
-
-                "line-width": 1.8,
-
-                "line-opacity": 0.95
-
+                "line-width": 2,
+                "line-opacity": 1
             }
 
         });
 
-        // State names
-
+        // State labels
         map.addLayer({
 
             id: "state-labels",
@@ -319,36 +298,29 @@ async function loadStateBoundaries() {
             layout: {
 
                 "text-field": [
-
                     "coalesce",
-
                     ["get", "shapeName"],
-
-                    ["get", "name"],
-
                     ["get", "NAME_1"],
-
+                    ["get", "name"],
+                    ["get", "NAME"],
                     ""
-
                 ],
+
+                "text-font": ["Noto Sans Regular"],
 
                 "text-size": [
-
                     "interpolate",
-
                     ["linear"],
-
                     ["zoom"],
-
-                    4, 10,
-
-                    7, 15
-
+                    3, 10,
+                    5, 13,
+                    8, 16,
+                    12, 18
                 ],
 
-                "text-font": ["Open Sans Bold"],
+                "text-allow-overlap": true,
 
-                "text-allow-overlap": false,
+                "text-ignore-placement": true,
 
                 "symbol-placement": "point"
 
@@ -360,43 +332,44 @@ async function loadStateBoundaries() {
 
                 "text-halo-color": "#17212c",
 
-                "text-halo-width": 2
+                "text-halo-width": 2.5
 
             },
 
-            minzoom: 3.5,
+            minzoom: 3,
 
-            maxzoom: 8
+            maxzoom: 20
 
         });
 
-        console.log("State data loaded");
+        stateLoaded = true;
+
+        console.log("States loaded!");
 
     } catch (error) {
 
-        stateLoaded = false;
-
-        console.error("State data error:", error);
+        console.error("State error:", error);
 
     }
 
 }
 
-// ========================================
-// DISTRICT BOUNDARIES
-// ========================================
+// ======================================
+// LOAD DISTRICTS
+// ======================================
 
 async function loadDistrictBoundaries() {
 
     if (districtLoaded) return;
 
-    districtLoaded = true;
-
     try {
 
-        console.log("Loading districts...");
-
         const geojson = await getBoundaryData("ADM2");
+
+        console.log(
+            "District properties:",
+            geojson.features[0]?.properties
+        );
 
         map.addSource("india-districts", {
 
@@ -406,8 +379,7 @@ async function loadDistrictBoundaries() {
 
         });
 
-        // District borders
-
+        // District boundaries
         map.addLayer({
 
             id: "district-outlines",
@@ -422,16 +394,15 @@ async function loadDistrictBoundaries() {
 
                 "line-color": "#00e5ff",
 
-                "line-width": 1,
+                "line-width": 1.2,
 
-                "line-opacity": 0.8
+                "line-opacity": 0.9
 
             }
 
         });
 
         // District names
-
         map.addLayer({
 
             id: "district-labels",
@@ -440,43 +411,34 @@ async function loadDistrictBoundaries() {
 
             source: "india-districts",
 
-            minzoom: 6.5,
+            minzoom: 6,
 
             layout: {
 
                 "text-field": [
-
                     "coalesce",
-
                     ["get", "shapeName"],
-
-                    ["get", "name"],
-
                     ["get", "NAME_2"],
-
+                    ["get", "name"],
+                    ["get", "NAME"],
                     ""
-
                 ],
+
+                "text-font": ["Noto Sans Regular"],
 
                 "text-size": [
-
                     "interpolate",
-
                     ["linear"],
-
                     ["zoom"],
-
-                    7, 9,
-
-                    12, 13,
-
-                    16, 15
-
+                    6, 9,
+                    9, 12,
+                    13, 15,
+                    17, 17
                 ],
 
-                "text-font": ["Open Sans Regular"],
+                "text-allow-overlap": true,
 
-                "text-allow-overlap": false,
+                "text-ignore-placement": true,
 
                 "symbol-placement": "point"
 
@@ -488,17 +450,17 @@ async function loadDistrictBoundaries() {
 
                 "text-halo-color": "#101820",
 
-                "text-halo-width": 2
+                "text-halo-width": 2.5
 
             }
 
         });
 
-        console.log("District data loaded");
+        districtLoaded = true;
+
+        console.log("Districts loaded!");
 
     } catch (error) {
-
-        districtLoaded = false;
 
         console.error("District error:", error);
 
@@ -506,9 +468,9 @@ async function loadDistrictBoundaries() {
 
 }
 
-// ========================================
+// ======================================
 // AUTOMATIC DISTRICT LOADING
-// ========================================
+// ======================================
 
 map.on("zoomend", () => {
 
@@ -520,9 +482,9 @@ map.on("zoomend", () => {
 
 });
 
-// ========================================
+// ======================================
 // ZOOM IN
-// ========================================
+// ======================================
 
 document.getElementById("zoomIn").onclick = () => {
 
@@ -532,9 +494,9 @@ document.getElementById("zoomIn").onclick = () => {
 
 };
 
-// ========================================
+// ======================================
 // ZOOM OUT
-// ========================================
+// ======================================
 
 document.getElementById("zoomOut").onclick = () => {
 
@@ -544,9 +506,9 @@ document.getElementById("zoomOut").onclick = () => {
 
 };
 
-// ========================================
+// ======================================
 // 3D VIEW
-// ========================================
+// ======================================
 
 document.getElementById("tilt").onclick = () => {
 
@@ -564,9 +526,9 @@ document.getElementById("tilt").onclick = () => {
 
 };
 
-// ========================================
+// ======================================
 // RESET INDIA
-// ========================================
+// ======================================
 
 document.getElementById("reset").onclick = () => {
 
@@ -588,9 +550,9 @@ document.getElementById("reset").onclick = () => {
 
 };
 
-// ========================================
-// LOCATION SELECTION
-// ========================================
+// ======================================
+// SELECT LOCATION
+// ======================================
 
 map.on("click", (event) => {
 
@@ -617,7 +579,7 @@ map.on("click", (event) => {
 
     link.className = "street-link";
 
-    link.textContent = "Open Street View";
+    link.textContent = "Open Google Street View";
 
     link.href =
         `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${selectedLocation.lat},${selectedLocation.lng}`;
@@ -642,9 +604,9 @@ map.on("click", (event) => {
 
 });
 
-// ========================================
-// STREET VIEW BUTTON
-// ========================================
+// ======================================
+// STREET VIEW
+// ======================================
 
 document.getElementById("streetView").onclick = () => {
 
@@ -655,9 +617,9 @@ document.getElementById("streetView").onclick = () => {
 
 };
 
-// ========================================
+// ======================================
 // RESIZE
-// ========================================
+// ======================================
 
 window.addEventListener("resize", () => {
 
@@ -665,9 +627,9 @@ window.addEventListener("resize", () => {
 
 });
 
-// ========================================
+// ======================================
 // ERROR HANDLING
-// ========================================
+// ======================================
 
 map.on("error", (event) => {
 
