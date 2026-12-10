@@ -7,8 +7,10 @@
 
     <title>India 3D Explorer</title>
 
-    <link rel="stylesheet"
-        href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
+    <link
+        href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css"
+        rel="stylesheet"
+    >
 
     <link rel="stylesheet" href="style.css">
 </head>
@@ -17,50 +19,31 @@
 
     <div id="map"></div>
 
-    <!-- Header -->
     <div class="top-panel">
         <h2>🇮🇳 INDIA EXPLORER</h2>
-        <p>Realistic 3D Satellite Map</p>
+        <p>3D Satellite Map | States | Districts</p>
     </div>
 
-    <!-- Controls -->
     <div class="map-controls">
-
         <button id="zoomIn">＋ Zoom In</button>
-
         <button id="zoomOut">－ Zoom Out</button>
-
         <button id="tilt">3D View</button>
-
         <button id="reset">India</button>
-
         <button id="streetView">Street View</button>
-
     </div>
 
-    <!-- Map information -->
     <div class="bottom-panel">
-
         <span>🛰️ Satellite</span>
-
         <span>🏙️ 3D Buildings</span>
-
         <span>🛣️ Roads</span>
-
-        <span>📍 State & Districts</span>
-
+        <span>📍 State Names</span>
+        <span>🗺️ District Names</span>
     </div>
 
-    <!-- Loading -->
-    <div id="loading">
-        Loading India Map...
-    </div>
-
+    <div id="loading">Loading India Map...</div>
     <div id="error"></div>
 
-    <!-- Libraries -->
     <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
-
     <script src="game.js"></script>
 
 </body>
