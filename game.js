@@ -2,34 +2,71 @@
 const loading = document.getElementById("loading");
 const errorBox = document.getElementById("error");
 
-// India map
+// ==================================
+// FAST INDIA SATELLITE MAP
+// ==================================
+
 const map = new maplibregl.Map({
+
     container: "map",
 
-    style: "https://tiles.openfreemap.org/styles/liberty",
+    // Lightweight style: satellite loads first
+    style: {
+        version: 8,
+
+        sources: {
+            satellite: {
+                type: "raster",
+
+                tiles: [
+                    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+                ],
+
+                tileSize: 256,
+                minzoom: 0,
+                maxzoom: 18,
+
+                bounds: [67, 5, 99, 38],
+
+                attribution: "Imagery © Esri"
+            }
+        },
+
+        layers: [
+            {
+                id: "satellite",
+                type: "raster",
+                source: "satellite",
+
+                paint: {
+                    "raster-fade-duration": 0
+                }
+            }
+        ]
+    },
 
     center: [82.8, 22.5],
 
-    zoom: 4.4,
+    zoom: 4,
 
-    pitch: 55,
+    pitch: 40,
 
-    bearing: -15,
+    bearing: -10,
 
     minZoom: 3,
 
-    maxZoom: 19,
+    maxZoom: 18,
 
-    maxPitch: 85,
+    maxPitch: 75,
+
+    renderWorldCopies: false,
 
     attributionControl: true
 });
 
-// Navigation
+// Controls
 map.addControl(
-    new maplibregl.NavigationControl({
-        visualizePitch: true
-    }),
+    new maplibregl.NavigationControl(),
     "top-right"
 );
 
@@ -38,134 +75,161 @@ map.addControl(
     "bottom-right"
 );
 
-// India boundaries
-const indiaBounds = [
-    [68.1, 6.5],
-    [97.4, 35.7]
-];
+// ==================================
+// LOADING MANAGEMENT
+// ==================================
 
-// Load map
+let satelliteReady = false;
+
+function hideLoading() {
+    if (satelliteReady) return;
+
+    satelliteReady = true;
+    loading.style.display = "none";
+}
+
 map.on("load", () => {
 
-    console.log("Map loaded successfully");
+    loading.textContent = "Loading satellite imagery...";
 
-    loading.style.display = "none";
+    // Wait for the first map tiles
+    map.once("idle", hideLoading);
 
-    const layers = map.getStyle().layers;
+    // Don't leave the loading screen forever
+    setTimeout(() => {
+        hideLoading();
+    }, 12000);
 
-    // Find the first road/line layer.
-    // Satellite imagery will be inserted below roads.
-    const firstLine = layers.find(layer =>
-        layer.type === "line"
-    );
+    // Add roads and buildings after initial map
+    // so they don't delay the first display.
+    setTimeout(add3DLayers, 1000);
+});
 
-    // Add satellite imagery
-    map.addSource("satellite", {
-        type: "raster",
+// ==================================
+// ROADS AND 3D BUILDINGS
+// ==================================
 
-        tiles: [
-            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-        ],
+let layersAdded = false;
 
-        tileSize: 256,
+function add3DLayers() {
 
-        minzoom: 0,
+    if (layersAdded || !map.isStyleLoaded()) return;
 
-        maxzoom: 19,
+    layersAdded = true;
 
-        attribution:
-            "Imagery © Esri, Maxar, Earthstar Geographics"
+    // Load vector map data separately
+    map.addSource("india-vector", {
+
+        type: "vector",
+
+        url: "https://tiles.openfreemap.org/planet",
+
+        maxzoom: 14
+
     });
 
+    // Roads
     map.addLayer({
-        id: "satellite-layer",
-        type: "raster",
-        source: "satellite",
+
+        id: "india-roads",
+
+        type: "line",
+
+        source: "india-vector",
+
+        "source-layer": "transportation",
+
+        minzoom: 6,
+
         paint: {
-            "raster-opacity": 1,
-            "raster-fade-duration": 300
-        }
-    }, firstLine ? firstLine.id : undefined);
 
-    // Add 3D buildings using OpenFreeMap vector data
-    if (map.getSource("openmaptiles")) {
-
-        const labelLayer = layers.find(layer =>
-            layer.type === "symbol" &&
-            layer.layout &&
-            layer.layout["text-field"]
-        );
-
-        map.addLayer({
-
-            id: "india-buildings-3d",
-
-            type: "fill-extrusion",
-
-            source: "openmaptiles",
-
-            "source-layer": "building",
-
-            minzoom: 14,
-
-            filter: [
-                "all",
-                ["has", "render_height"],
-                ["!=", ["get", "hide_3d"], true]
+            "line-color": [
+                "match",
+                ["get", "class"],
+                "motorway", "#ffca72",
+                "trunk", "#ffe0a0",
+                "primary", "#f5e6c5",
+                "secondary", "#ded5c0",
+                "#d4d0c5"
             ],
 
-            paint: {
+            "line-width": [
+                "interpolate",
+                ["linear"],
+                ["zoom"],
+                6, 0.4,
+                12, 1.5,
+                16, 4
+            ],
 
-                "fill-extrusion-color": "#c6c4bc",
+            "line-opacity": 0.9
+        }
 
-                "fill-extrusion-height": [
-                    "interpolate",
-                    ["linear"],
-                    ["zoom"],
-                    14, 0,
-                    15, ["get", "render_height"]
-                ],
+    });
 
-                "fill-extrusion-base": [
+    // 3D buildings
+    map.addLayer({
+
+        id: "india-buildings",
+
+        type: "fill-extrusion",
+
+        source: "india-vector",
+
+        "source-layer": "building",
+
+        minzoom: 14,
+
+        paint: {
+
+            "fill-extrusion-color": "#c6c2b9",
+
+            "fill-extrusion-height": [
+                "interpolate",
+                ["linear"],
+                ["zoom"],
+                14, 0,
+                15, [
                     "coalesce",
-                    ["get", "render_min_height"],
-                    0
-                ],
+                    ["to-number", ["get", "render_height"]],
+                    ["to-number", ["get", "height"]],
+                    8
+                ]
+            ],
 
-                "fill-extrusion-opacity": 0.85,
+            "fill-extrusion-base": [
+                "coalesce",
+                ["to-number", ["get", "render_min_height"]],
+                ["to-number", ["get", "min_height"]],
+                0
+            ],
 
-                "fill-extrusion-vertical-gradient": true
-            }
+            "fill-extrusion-opacity": 0.85,
 
-        }, labelLayer ? labelLayer.id : undefined);
+            "fill-extrusion-vertical-gradient": true
+        }
 
-    }
+    });
 
-});
+    console.log("3D layers added");
+}
 
-// Error handling
-map.on("error", (e) => {
-    console.error("Map error:", e.error);
+// ==================================
+// ZOOM BUTTONS
+// ==================================
 
-    if (loading.style.display !== "none") {
-        errorBox.style.display = "block";
-        errorBox.textContent =
-            "Map loading failed. Check your internet connection and reload.";
-        loading.style.display = "none";
-    }
-});
-
-// Zoom in
 document.getElementById("zoomIn").onclick = () => {
-    map.zoomIn({ duration: 500 });
+    map.zoomIn({ duration: 350 });
 };
 
-// Zoom out
 document.getElementById("zoomOut").onclick = () => {
-    map.zoomOut({ duration: 500 });
+    map.zoomOut({ duration: 350 });
 };
 
-// 3D / 2D camera
+// ==================================
+// 3D CAMERA
+// ==================================
+
 let is3D = true;
 
 document.getElementById("tilt").onclick = () => {
@@ -173,26 +237,59 @@ document.getElementById("tilt").onclick = () => {
     is3D = !is3D;
 
     map.easeTo({
+
         pitch: is3D ? 60 : 0,
-        bearing: is3D ? -15 : 0,
-        duration: 1000
+
+        bearing: is3D ? -10 : 0,
+
+        duration: 700
+
     });
 };
 
-// Reset India
+// ==================================
+// RESET INDIA
+// ==================================
+
 document.getElementById("reset").onclick = () => {
 
     is3D = true;
 
-    map.fitBounds(indiaBounds, {
-        padding: 60,
-        pitch: 55,
-        bearing: -15,
-        duration: 1500
+    map.flyTo({
+
+        center: [82.8, 22.5],
+
+        zoom: 4,
+
+        pitch: 40,
+
+        bearing: -10,
+
+        duration: 1200
+
     });
 };
 
-// Resize handling
+// ==================================
+// ERROR HANDLING
+// ==================================
+
+map.on("error", (event) => {
+
+    console.error("Map error:", event.error);
+
+    errorBox.style.display = "block";
+
+    errorBox.textContent =
+        "Some map data failed to load. Check your internet connection.";
+
+});
+
+// ==================================
+// RESIZE
+// ==================================
+
 window.addEventListener("resize", () => {
     map.resize();
 });
+
