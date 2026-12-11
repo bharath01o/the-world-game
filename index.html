@@ -1,66 +1,26 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#101923">
-  <title>India Explorer — Third Person</title>
-  <link rel="stylesheet" href="style.css">
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js"
-      }
-    }
-  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Karnataka Explorer — Third Person</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div id="game"></div>
-
-  <div class="hud top-left">
-    <div class="brand">INDIA EXPLORER <span>3D</span></div>
-    <div class="location">📍 Vidhana Soudha · Bengaluru</div>
+  <header class="hud">
+    <div class="brand"><span class="dot"></span><div><b>KARNATAKA EXPLORER</b><small>REAL-WORLD MAP • THIRD PERSON</small></div></div>
+    <div class="location"><span>LOCATION</span><b id="place">Vidhana Soudha, Bengaluru</b><small id="coords">13.0012° N, 77.59060° E</small></div>
+  </header>
+  <div class="help"><b>WASD / ARROWS</b> Move <span>•</span> <b>SHIFT</b> Sprint <span>•</span> <b>R</b> Reset</div>
+  <div class="status" id="status">Loading real map tiles…</div>
+  <div class="mobile-controls" aria-label="Touch movement controls">
+    <button data-key="w" class="up">▲</button>
+    <button data-key="a" class="left">◀</button>
+    <button data-key="s" class="down">▼</button>
+    <button data-key="d" class="right">▶</button>
   </div>
-
-  <div class="hud top-right">
-    <div id="modeLabel">EXPLORE MODE</div>
-    <div class="hint desktop-hint">WASD move · Mouse look · Shift run · Space jump</div>
-    <div class="hint mobile-hint">Use the joystick to move and drag the screen to look</div>
-  </div>
-
-  <div id="crosshair" aria-hidden="true">＋</div>
-
-  <div class="hud bottom-left">
-    <div class="status-line"><span class="dot"></span><span id="status">Loading 3D world…</span></div>
-    <div class="small-note">Fictional 3D game environment inspired by Bengaluru</div>
-  </div>
-
-  <div id="startScreen" class="overlay">
-    <div class="start-card">
-      <div class="eyebrow">OPEN WORLD WALKING GAME</div>
-      <h1>Explore<br><em>Bengaluru</em></h1>
-      <p>Walk around a 3D recreation inspired by the Vidhana Soudha area. No Google Maps API key required.</p>
-      <div class="control-summary">
-        <div><kbd>W A S D</kbd><span>Move</span></div>
-        <div><kbd>MOUSE</kbd><span>Look around</span></div>
-        <div><kbd>SHIFT</kbd><span>Run</span></div>
-        <div><kbd>SPACE</kbd><span>Jump</span></div>
-      </div>
-      <button id="startButton">START EXPLORING</button>
-      <small>Desktop: click to capture mouse. Press Esc to release it.</small>
-    </div>
-  </div>
-
-  <div class="mobile-controls" id="mobileControls">
-    <div class="joystick" id="joystick"><div class="stick" id="stick"></div></div>
-    <div class="mobile-actions">
-      <button id="runButton" aria-label="Run">RUN</button>
-      <button id="jumpButton" aria-label="Jump">↑</button>
-    </div>
-  </div>
-
-  <div class="bottom-center">THIRD-PERSON CAMERA <span>•</span> FREE ROAM</div>
-
+  <div class="attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a></div>
   <script type="module" src="game.js"></script>
 </body>
 </html>
