@@ -6,7 +6,7 @@ const streetPanel = document.getElementById("streetViewPanel");
 const streetFrame = document.getElementById("streetFrame");
 
 // GOOGLE MAPS API KEY
-const GOOGLE_MAPS_API_KEY = "YOUR_GOOGLE_MAPS_API_KEY";
+const GOOGLE_MAPS_API_KEY = "AQ.Ab8RN6JJ1ySdXOoSVeL5GqYKqRQDDkTPhhMg3ql3pgrFAp1VfQ";
 
 // DEFAULT LOCATION: VIDHANA SOUDHA
 const VIDHANA_SOUDHA = {
