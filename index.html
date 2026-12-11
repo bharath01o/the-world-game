@@ -4,79 +4,51 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>India 3D Explorer</title>
 
-    <link
-        rel="stylesheet"
-        href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css"
-    >
+    <link rel="stylesheet"
+        href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
 
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
     <div id="map"></div>
 
-    <!-- Header -->
     <header class="top-panel">
         <h2>🇮🇳 INDIA EXPLORER</h2>
-        <p>Realistic 3D Satellite Map</p>
+        <p>Street View • Vidhana Soudha, Bengaluru</p>
     </header>
 
-    <!-- Map Controls -->
     <div class="map-controls">
-
         <button id="zoomIn">＋ Zoom In</button>
         <button id="zoomOut">－ Zoom Out</button>
         <button id="tilt">3D / 2D View</button>
         <button id="reset">India</button>
         <button id="streetView">Street View</button>
-
     </div>
 
-    <!-- Search -->
     <div class="search-panel">
-
-        <input
-            type="text"
-            id="locationSearch"
-            placeholder="Search city or location..."
-        >
-
+        <input type="text" id="locationSearch"
+            placeholder="Search city or location...">
         <button id="searchButton">Search</button>
-
     </div>
 
-    <!-- Map information -->
     <div class="bottom-panel">
-
         <span>🛰️ Satellite</span>
         <span>🏙️ 3D Buildings</span>
         <span>🛣️ Roads</span>
         <span>📍 States</span>
         <span>🗺️ Districts</span>
-
     </div>
 
-    <!-- Loading -->
-    <div id="loading">
-        Loading India Map...
-    </div>
-
-    <!-- Error -->
+    <div id="loading">Loading Bengaluru map...</div>
     <div id="error"></div>
 
-    <!-- Street View overlay -->
     <div id="streetViewPanel" class="street-view-panel">
-
         <div class="street-header">
-
             <h3>🌍 Google Street View</h3>
-
             <button id="closeStreetView">✕ Close</button>
-
         </div>
 
         <iframe
@@ -90,12 +62,9 @@
         </iframe>
 
         <div id="streetStatus"></div>
-
     </div>
 
-    <!-- Libraries -->
     <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
-
     <script src="game.js"></script>
 
 </body>
