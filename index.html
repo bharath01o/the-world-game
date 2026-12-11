@@ -1,71 +1,25 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>India 3D Explorer</title>
-
-    <link rel="stylesheet"
-        href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
-
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101820">
+  <title>Vidhana Soudha – Street View</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-    <div id="map"></div>
-
-    <header class="top-panel">
-        <h2>🇮🇳 INDIA EXPLORER</h2>
-        <p>Street View • Vidhana Soudha, Bengaluru</p>
-    </header>
-
-    <div class="map-controls">
-        <button id="zoomIn">＋ Zoom In</button>
-        <button id="zoomOut">－ Zoom Out</button>
-        <button id="tilt">3D / 2D View</button>
-        <button id="reset">India</button>
-        <button id="streetView">Street View</button>
-    </div>
-
-    <div class="search-panel">
-        <input type="text" id="locationSearch"
-            placeholder="Search city or location...">
-        <button id="searchButton">Search</button>
-    </div>
-
-    <div class="bottom-panel">
-        <span>🛰️ Satellite</span>
-        <span>🏙️ 3D Buildings</span>
-        <span>🛣️ Roads</span>
-        <span>📍 States</span>
-        <span>🗺️ Districts</span>
-    </div>
-
-    <div id="loading">Loading Bengaluru map...</div>
-    <div id="error"></div>
-
-    <div id="streetViewPanel" class="street-view-panel">
-        <div class="street-header">
-            <h3>🌍 Google Street View</h3>
-            <button id="closeStreetView">✕ Close</button>
-        </div>
-
-        <iframe
-            id="streetFrame"
-            src="about:blank"
-            title="Google Street View"
-            allow="fullscreen"
-            allowfullscreen
-            loading="eager"
-            referrerpolicy="strict-origin-when-cross-origin">
-        </iframe>
-
-        <div id="streetStatus"></div>
-    </div>
-
-    <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
-    <script src="game.js"></script>
-
+  <main class="launch-card">
+    <div class="globe" aria-hidden="true">🌍</div>
+    <p class="eyebrow">INDIA STREET EXPLORER</p>
+    <h1>Vidhana Soudha</h1>
+    <p class="location">Bengaluru, Karnataka, India</p>
+    <p class="message" id="status">Opening Google Street View…</p>
+    <a class="launch-button" id="openStreetView"
+       href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=12.9796%2C77.5907">
+       Open Street View
+    </a>
+    <p class="note">Street View opens directly in Google Maps. No API key is needed.</p>
+  </main>
+  <script src="game.js"></script>
 </body>
 </html>
