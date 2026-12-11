@@ -2,24 +2,65 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101820">
-  <title>Vidhana Soudha – Street View</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#101923">
+  <title>India Explorer — Third Person</title>
   <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js"
+      }
+    }
+  </script>
 </head>
 <body>
-  <main class="launch-card">
-    <div class="globe" aria-hidden="true">🌍</div>
-    <p class="eyebrow">INDIA STREET EXPLORER</p>
-    <h1>Vidhana Soudha</h1>
-    <p class="location">Bengaluru, Karnataka, India</p>
-    <p class="message" id="status">Opening Google Street View…</p>
-    <a class="launch-button" id="openStreetView"
-       href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=12.9796%2C77.5907">
-       Open Street View
-    </a>
-    <p class="note">Street View opens directly in Google Maps. No API key is needed.</p>
-  </main>
-  <script src="game.js"></script>
+  <div id="game"></div>
+
+  <div class="hud top-left">
+    <div class="brand">INDIA EXPLORER <span>3D</span></div>
+    <div class="location">📍 Vidhana Soudha · Bengaluru</div>
+  </div>
+
+  <div class="hud top-right">
+    <div id="modeLabel">EXPLORE MODE</div>
+    <div class="hint desktop-hint">WASD move · Mouse look · Shift run · Space jump</div>
+    <div class="hint mobile-hint">Use the joystick to move and drag the screen to look</div>
+  </div>
+
+  <div id="crosshair" aria-hidden="true">＋</div>
+
+  <div class="hud bottom-left">
+    <div class="status-line"><span class="dot"></span><span id="status">Loading 3D world…</span></div>
+    <div class="small-note">Fictional 3D game environment inspired by Bengaluru</div>
+  </div>
+
+  <div id="startScreen" class="overlay">
+    <div class="start-card">
+      <div class="eyebrow">OPEN WORLD WALKING GAME</div>
+      <h1>Explore<br><em>Bengaluru</em></h1>
+      <p>Walk around a 3D recreation inspired by the Vidhana Soudha area. No Google Maps API key required.</p>
+      <div class="control-summary">
+        <div><kbd>W A S D</kbd><span>Move</span></div>
+        <div><kbd>MOUSE</kbd><span>Look around</span></div>
+        <div><kbd>SHIFT</kbd><span>Run</span></div>
+        <div><kbd>SPACE</kbd><span>Jump</span></div>
+      </div>
+      <button id="startButton">START EXPLORING</button>
+      <small>Desktop: click to capture mouse. Press Esc to release it.</small>
+    </div>
+  </div>
+
+  <div class="mobile-controls" id="mobileControls">
+    <div class="joystick" id="joystick"><div class="stick" id="stick"></div></div>
+    <div class="mobile-actions">
+      <button id="runButton" aria-label="Run">RUN</button>
+      <button id="jumpButton" aria-label="Jump">↑</button>
+    </div>
+  </div>
+
+  <div class="bottom-center">THIRD-PERSON CAMERA <span>•</span> FREE ROAM</div>
+
+  <script type="module" src="game.js"></script>
 </body>
 </html>
