@@ -12,8 +12,13 @@
     <div class="brand"><span class="dot"></span><div><b>KARNATAKA EXPLORER</b><small>REAL-WORLD MAP • THIRD PERSON</small></div></div>
     <div class="location"><span>LOCATION</span><b id="place">Vidhana Soudha, Bengaluru</b><small id="coords">13.0012° N, 77.59060° E</small></div>
   </header>
-  <div class="help"><b>WASD / ARROWS</b> Move <span>•</span> <b>SHIFT</b> Sprint <span>•</span> <b>R</b> Reset</div>
+  <div class="help"><b>WASD / ARROWS</b> Move <span>•</span> <b>SHIFT</b> Sprint <span>•</span> <b>E</b> Vehicle <span>•</span> <b>H</b> Damage <span>•</span> <b>R</b> Reset</div>
   <div class="status" id="status">Loading real map tiles…</div>
+  <div class="player-hud">
+    <div><span>Health</span><b id="health">100%</b></div>
+    <div><span>Cash</span><b id="cash">$250</b></div>
+  </div>
+  <button id="vehicle-action" class="vehicle-action" type="button">Enter vehicle</button>
   <div class="mobile-controls" aria-label="Touch movement controls">
     <button data-key="w" class="up">▲</button>
     <button data-key="a" class="left">◀</button>

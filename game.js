@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
+import * as THREE from './vendor/three.module.js';
 
 // Real-world road map tiles are supplied by OpenStreetMap. This is a flat map
 // surface with a 3D third-person avatar; it is not a photorealistic 3D city.
@@ -8,10 +8,17 @@ const TILE_METERS = 40075016.686 * Math.cos(START.lat * Math.PI / 180) / (2 ** Z
 const keys = new Set();
 let originTile, playerX = 0, playerZ = 0, heading = 0, lastTime = 0;
 let tileGroup, player, camera, renderer, scene;
+let currentVehicle = null;
+let health = 100;
+let cash = 250;
+const vehicles = [];
 const tileMeshes = new Map();
 const statusEl = document.querySelector('#status');
 const coordsEl = document.querySelector('#coords');
 const placeEl = document.querySelector('#place');
+const healthEl = document.querySelector('#health');
+const cashEl = document.querySelector('#cash');
+const vehicleActionEl = document.querySelector('#vehicle-action');
 const textureLoader = new THREE.TextureLoader();
 
 function lonLatToTile(lon, lat, zoom) {
@@ -46,6 +53,43 @@ function makeAvatar() {
   const armR=capsule(.085,.5,shirt,.34,1.08,0); armR.rotation.z=.16;
   sphere(.105,shoes,-.14,.13,.04,1,.55,1.4); sphere(.105,shoes,.14,.13,.04,1,.55,1.4);
   root.userData.limbs=[armL,armR];
+  return root;
+}
+
+function makeVehicle(color) {
+  const root = new THREE.Group();
+  const bodyMaterial = new THREE.MeshStandardMaterial({ color, roughness: .6, metalness: .15 });
+  const glassMaterial = new THREE.MeshStandardMaterial({ color: 0x172838, roughness: .25, metalness: .3 });
+  const tireMaterial = new THREE.MeshStandardMaterial({ color: 0x111318, roughness: .85 });
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, .7, 4.4), bodyMaterial);
+  body.position.y = .65;
+  body.castShadow = true;
+  root.add(body);
+
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.05, .75, 2.2), glassMaterial);
+  cabin.position.set(0, 1.28, -.35);
+  cabin.castShadow = true;
+  root.add(cabin);
+
+  for (const x of [-1.22, 1.22]) {
+    for (const z of [-1.35, 1.35]) {
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(.38, .38, .22, 16), tireMaterial);
+      tire.position.set(x, .48, z);
+      tire.rotation.z = Math.PI / 2;
+      tire.castShadow = true;
+      root.add(tire);
+    }
+  }
+
+  const shadow = new THREE.Mesh(
+    new THREE.CircleGeometry(1.7, 24),
+    new THREE.MeshBasicMaterial({ color: 0x18232b, transparent: true, opacity: .22 })
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = .03;
+  root.add(shadow);
+  root.userData.heading = 0;
   return root;
 }
 
@@ -88,6 +132,10 @@ function recenterIfNeeded() {
   if(dx===0 && dy===0) return;
   originTile.x+=dx; originTile.y+=dy;
   playerX-=dx*TILE_METERS; playerZ+=dy*TILE_METERS;
+  for (const vehicle of vehicles) {
+    vehicle.position.x -= dx*TILE_METERS;
+    vehicle.position.z += dy*TILE_METERS;
+  }
   rebuildTiles();
 }
 function init() {
@@ -106,32 +154,143 @@ function init() {
   rebuildTiles();
   player=makeAvatar(); player.position.set(playerX,0,playerZ); scene.add(player);
   const shadow=new THREE.Mesh(new THREE.CircleGeometry(.55,24),new THREE.MeshBasicMaterial({color:0x18232b,transparent:true,opacity:.23}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.01;player.add(shadow);
+  const playerVehicle = makeVehicle(0xc62828);
+  playerVehicle.name = 'Player vehicle';
+  playerVehicle.position.set(playerX + 4.5, 0, playerZ - 3);
+  scene.add(playerVehicle);
+  vehicles.push(playerVehicle);
+  const trafficVehicle = makeVehicle(0x247ba0);
+  trafficVehicle.name = 'Traffic vehicle';
+  trafficVehicle.position.set(playerX - 16, 0, playerZ - 8);
+  scene.add(trafficVehicle);
+  vehicles.push(trafficVehicle);
   camera.position.set(0,4.2,8); camera.lookAt(0,1,0);
-  statusEl.textContent='Map loaded • Starting at Vidhana Soudha'; updateReadout();
+  statusEl.textContent='Map loaded • Starting at Vidhana Soudha'; updateReadout(); updateHud();
   addEventListener('resize',onResize);
   requestAnimationFrame(animate);
 }
 function onResize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
+function updateHud() {
+  healthEl.textContent = `${health}%`;
+  cashEl.textContent = `$${cash}`;
+}
+function nearestVehicle() {
+  let nearest = null;
+  let nearestDistance = 5.5;
+  for (const vehicle of vehicles) {
+    const dx = vehicle.position.x - playerX;
+    const dz = vehicle.position.z - playerZ;
+    const distance = Math.hypot(dx, dz);
+    if (distance < nearestDistance) {
+      nearest = vehicle;
+      nearestDistance = distance;
+    }
+  }
+  return nearest;
+}
+function toggleVehicle() {
+  if (currentVehicle) {
+    playerX = currentVehicle.position.x + Math.cos(currentVehicle.userData.heading) * 3;
+    playerZ = currentVehicle.position.z - Math.sin(currentVehicle.userData.heading) * 3;
+    player.position.set(playerX, 0, playerZ);
+    player.rotation.y = heading;
+    player.visible = true;
+    currentVehicle = null;
+    statusEl.textContent = 'Exited vehicle';
+  } else {
+    const vehicle = nearestVehicle();
+    if (!vehicle) {
+      statusEl.textContent = 'Move closer to a vehicle';
+      return;
+    }
+    currentVehicle = vehicle;
+    player.visible = false;
+    playerX = vehicle.position.x;
+    playerZ = vehicle.position.z;
+    heading = vehicle.userData.heading;
+    statusEl.textContent = `Entered ${vehicle.name}`;
+  }
+  updateVehicleAction();
+}
+function updateVehicleAction() {
+  if (currentVehicle) {
+    vehicleActionEl.textContent = 'Exit vehicle';
+    vehicleActionEl.classList.add('visible');
+  } else if (nearestVehicle()) {
+    vehicleActionEl.textContent = 'Enter vehicle';
+    vehicleActionEl.classList.add('visible');
+  } else {
+    vehicleActionEl.classList.remove('visible');
+  }
+}
 function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-lastTime)/1000||0,.04);lastTime=t;
   let forward=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0);
   let side=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
   const moving=forward!==0||side!==0;
-  if(moving){const len=Math.hypot(forward,side);forward/=len;side/=len;const speed=keys.has('shift')?115:62;
-    // Controls are relative to the camera-facing direction: up moves north on the map.
-    const vx=side*speed*dt, vz=-forward*speed*dt;
-    playerX+=vx; playerZ-=vz;
-    heading=Math.atan2(vx,-vz); player.rotation.y=heading;
-    const swing=Math.sin(t*.014)*.42;player.userData.limbs[0].rotation.x=swing;player.userData.limbs[1].rotation.x=-swing;
-  } else {player.userData.limbs.forEach(a=>a.rotation.x=0);}
-  player.position.set(playerX,0,playerZ); recenterIfNeeded();
+  let actor;
+
+  if (currentVehicle) {
+    actor = currentVehicle;
+    heading = currentVehicle.userData.heading;
+    if (forward !== 0) {
+      const speed = forward > 0 ? 42 : -24;
+      playerX += Math.sin(heading) * speed * dt * forward;
+      playerZ -= Math.cos(heading) * speed * dt * forward;
+    }
+    if (side !== 0 && forward !== 0) {
+      heading += side * 0.9 * dt * Math.sign(forward);
+      heading = ((heading + Math.PI) % (Math.PI * 2)) - Math.PI;
+    }
+    currentVehicle.userData.heading = heading;
+    currentVehicle.position.set(playerX, 0, playerZ);
+    currentVehicle.rotation.y = heading;
+  } else {
+    actor = player;
+    if(moving){
+      const len=Math.hypot(forward,side);forward/=len;side/=len;
+      const speed=keys.has('shift')?115:62;
+      const vx=side*speed*dt, vz=-forward*speed*dt;
+      playerX+=vx; playerZ-=vz;
+      heading=Math.atan2(vx,-vz); player.rotation.y=heading;
+      const swing=Math.sin(t*.014)*.42;player.userData.limbs[0].rotation.x=swing;player.userData.limbs[1].rotation.x=-swing;
+    } else {
+      player.userData.limbs.forEach(a=>a.rotation.x=0);
+    }
+    player.position.set(playerX,0,playerZ);
+  }
+
+  recenterIfNeeded();
+  updateVehicleAction();
   const behind=new THREE.Vector3(Math.sin(heading)*8,4.4,Math.cos(heading)*8);
-  const targetCam=player.position.clone().add(behind);targetCam.y=4.4;
+  const targetCam=actor.position.clone().add(behind);targetCam.y=currentVehicle ? 5.2 : 4.4;
   camera.position.lerp(targetCam,1-Math.pow(.001,dt));
-  const look=player.position.clone().add(new THREE.Vector3(0,1.15,0));camera.lookAt(look);
+  const look=actor.position.clone().add(new THREE.Vector3(0,1.15,0));camera.lookAt(look);
   if(moving) updateReadout();
   renderer.render(scene,camera);
 }
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)){keys.add(k);e.preventDefault();}if(k==='r'){originTile=lonLatToTile(START.lon,START.lat,ZOOM);const c=tileToLonLat(originTile.x+0.5,originTile.y+0.5,ZOOM);playerX=(START.lon-c.lon)*111320*Math.cos(START.lat*Math.PI/180);playerZ=(START.lat-c.lat)*111320;heading=0;rebuildTiles();updateReadout();}});
+vehicleActionEl.addEventListener('click',toggleVehicle);
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)){keys.add(k);e.preventDefault();}
+  if(k==='e') toggleVehicle();
+  if(k==='h'){health=Math.max(0,health-10);cash=Math.max(0,cash-25);updateHud();statusEl.textContent='Test damage applied';}
+  if(k==='r'){
+    originTile=lonLatToTile(START.lon,START.lat,ZOOM);
+    const c=tileToLonLat(originTile.x+0.5,originTile.y+0.5,ZOOM);
+    playerX=(START.lon-c.lon)*111320*Math.cos(START.lat*Math.PI/180);
+    playerZ=(START.lat-c.lat)*111320;
+    heading=0;
+    if(currentVehicle){currentVehicle=null;player.visible=true;}
+    player.position.set(playerX,0,playerZ);
+    vehicles[0].position.set(playerX + 4.5, 0, playerZ - 3);
+    vehicles[0].userData.heading = 0;
+    vehicles[0].rotation.y = 0;
+    vehicles[1].position.set(playerX - 16, 0, playerZ - 8);
+    vehicles[1].userData.heading = 0;
+    vehicles[1].rotation.y = 0;
+    rebuildTiles();updateReadout();updateVehicleAction();
+  }
+});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>keys.clear());
 document.querySelectorAll('.mobile-controls button').forEach(btn=>{
