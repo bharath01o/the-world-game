@@ -1,10 +1,26 @@
-const STORAGE_KEY = "real_earth_explorer_custom_places";
-// Note: MapLibre uses [lng, lat] order
-const DEFAULT_VIEW = { center: [77.5909, 12.9797], zoom: 16, pitch: 60, bearing: -20 };
+// Show any runtime errors visibly on screen instead of a blank page
+function showError(msg) {
+  const box = document.createElement("div");
+  box.style.cssText =
+    "position:fixed;bottom:80px;left:14px;right:14px;z-index:9999;background:#7f1d1d;color:#fff;padding:12px;border-radius:10px;font-size:12px;font-family:monospace;";
+  box.textContent = "Error: " + msg;
+  document.body.appendChild(box);
+}
 
-// 1. Initialize 3D Map using free OpenFreeMap vector tiles (supports 3D buildings)
+window.addEventListener("error", (e) => showError(e.message));
+
+if (typeof maplibregl === "undefined") {
+  showError("MapLibre library failed to load. Check internet/CDN in index.html.");
+  throw new Error("maplibregl is undefined");
+}
+
+const STORAGE_KEY = "real_earth_explorer_custom_places";
+// MapLibre uses [lng, lat] order
+const DEFAULT_VIEW = { center: [77.5909, 12.9797], zoom: 16, pitch: 55, bearing: -15 };
+
+// OpenFreeMap 'liberty' includes built-in 3D buildings; Esri provides satellite imagery
 const STYLES = {
-  buildings3d: "https://tiles.openfreemap.org/styles/bright",
+  buildings3d: "https://tiles.openfreemap.org/styles/liberty",
   satellite: {
     version: 8,
     sources: {
@@ -33,46 +49,11 @@ const map = new maplibregl.Map({
 
 map.addControl(new maplibregl.NavigationControl(), "bottom-right");
 
-// 2. Add 3D Building Extrusion Layer whenever the vector style loads
-function add3DBuildings() {
-  if (!map.getSource("openmaptiles") || map.getLayer("3d-buildings")) return;
-
-  map.addLayer({
-    id: "3d-buildings",
-    source: "openmaptiles",
-    "source-layer": "building",
-    type: "fill-extrusion",
-    minzoom: 14,
-    paint: {
-      "fill-extrusion-color": [
-        "interpolate",
-        ["linear"],
-        ["get", "render_height"],
-        0, "#cbd5e1",
-        30, "#94a3b8",
-        80, "#64748b"
-      ],
-      "fill-extrusion-height": [
-        "coalesce",
-        ["get", "render_height"],
-        12
-      ],
-      "fill-extrusion-base": [
-        "coalesce",
-        ["get", "render_min_height"],
-        0
-      ],
-      "fill-extrusion-opacity": 0.9
-    }
-  });
-}
-
-map.on("style.load", () => {
-  add3DBuildings();
-  renderMarkers();
+map.on("error", (e) => {
+  if (e && e.error) console.warn("Map error:", e.error);
 });
 
-// 3. Default Real Places Dataset ([lat, lng])
+// Default Real Places Dataset ([lat, lng])
 const defaultPlaces = [
   {
     name: "Vidhana Soudha",
@@ -171,7 +152,11 @@ function renderMarkers() {
   });
 }
 
-// Filters
+map.on("style.load", () => {
+  renderMarkers();
+});
+
+// Category Filters
 document.querySelectorAll("#categoryFilters .btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll("#categoryFilters .btn").forEach((b) => b.classList.remove("active"));
@@ -181,13 +166,13 @@ document.querySelectorAll("#categoryFilters .btn").forEach((btn) => {
   });
 });
 
-// Search
+// Search Input
 document.getElementById("searchInput").addEventListener("input", (e) => {
   searchQuery = e.target.value;
   renderMarkers();
 });
 
-// Switch between 3D Buildings and Satellite
+// Layer Switcher (3D Buildings vs Satellite)
 document.querySelectorAll("#layerSwitch .layer-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll("#layerSwitch .layer-btn").forEach((b) => b.classList.remove("active"));
@@ -196,7 +181,7 @@ document.querySelectorAll("#layerSwitch .layer-btn").forEach((btn) => {
   });
 });
 
-// Reset 3D View
+// Reset View
 document.getElementById("resetViewBtn").addEventListener("click", () => {
   map.flyTo({ ...DEFAULT_VIEW, duration: 1200 });
 });
@@ -251,5 +236,5 @@ pinForm.addEventListener("submit", (e) => {
   pinForm.reset();
   renderMarkers();
 
-  map.flyTo({ center: [newPlace.coords[1], newPlace.coords[0]], zoom: 17, pitch: 60, duration: 1200 });
+  map.flyTo({ center: [newPlace.coords[1], newPlace.coords[0]], zoom: 17, pitch: 55, duration: 1200 });
 });
