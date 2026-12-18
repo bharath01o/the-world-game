@@ -82,8 +82,6 @@ let addPinMode = false;
 let pendingCoords = null;
 
 const markersLayer = L.layerGroup().addTo(map);
-const placeListEl = document.getElementById("placeList");
-const placeCountEl = document.getElementById("placeCount");
 const searchInput = document.getElementById("searchInput");
 const pinBanner = document.getElementById("pinBanner");
 const pinModal = document.getElementById("pinModal");
@@ -99,7 +97,6 @@ function escapeHTML(str) {
 
 function renderPlaces() {
   markersLayer.clearLayers();
-  placeListEl.innerHTML = "";
 
   const filtered = allPlaces.filter((p) => {
     const matchesCategory = activeFilter === "all" || p.category === activeFilter;
@@ -110,8 +107,6 @@ function renderPlaces() {
       p.desc.toLowerCase().includes(q);
     return matchesCategory && matchesSearch;
   });
-
-  placeCountEl.textContent = `${filtered.length} ${filtered.length === 1 ? "place" : "places"}`;
 
   filtered.forEach((place) => {
     const [lat, lng] = place.coords;
@@ -128,24 +123,6 @@ function renderPlaces() {
         <a class="popup-link" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">Open Street View</a>
       </div>
     `);
-
-    const card = document.createElement("div");
-    card.className = "place-card";
-    card.innerHTML = `
-      <div class="place-card-top">
-        <span class="badge ${place.category}">${place.category}</span>
-        ${place.custom ? '<span class="custom-tag">Custom</span>' : ""}
-      </div>
-      <h3>${escapeHTML(place.name)}</h3>
-      <p>${escapeHTML(place.desc)}</p>
-    `;
-
-    card.addEventListener("click", () => {
-      map.flyTo([lat, lng], place.zoom || 15, { duration: 1.5 });
-      setTimeout(() => marker.openPopup(), 1550);
-    });
-
-    placeListEl.appendChild(card);
   });
 }
 
@@ -233,14 +210,6 @@ pinForm.addEventListener("submit", (e) => {
   renderPlaces();
 
   map.flyTo(newPlace.coords, newPlace.zoom, { duration: 1.2 });
-});
-
-// Clear Custom Pins
-document.getElementById("clearCustomBtn").addEventListener("click", () => {
-  if (!loadCustomPlaces().length) return;
-  localStorage.removeItem(STORAGE_KEY);
-  allPlaces = [...defaultPlaces];
-  renderPlaces();
 });
 
 // Initial Render
