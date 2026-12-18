@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Real Earth Explorer — Nature & Buildings</title>
 
-  <!-- Leaflet CSS (Free Interactive Map Library) -->
+  <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -52,15 +52,6 @@
   <!-- Main Map Container -->
   <main id="map"></main>
 
-  <!-- Places Sidebar -->
-  <aside class="sidebar">
-    <div class="sidebar-header">
-      <span id="placeCount">0 places</span>
-      <button class="link-btn" id="clearCustomBtn" title="Remove saved custom pins">Clear Custom</button>
-    </div>
-    <div class="place-list" id="placeList"></div>
-  </aside>
-
   <!-- Custom Place Modal -->
   <div class="modal-backdrop hidden" id="pinModal">
     <div class="modal">
@@ -101,6 +92,6 @@
 
   <!-- Leaflet JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="game.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>
