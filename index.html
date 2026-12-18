@@ -1,31 +1,106 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Karnataka Explorer — Third Person</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real Earth Explorer — Nature & Buildings</title>
+
+  <!-- Leaflet CSS (Free Interactive Map Library) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div id="game"></div>
-  <header class="hud">
-    <div class="brand"><span class="dot"></span><div><b>KARNATAKA EXPLORER</b><small>REAL-WORLD MAP • THIRD PERSON</small></div></div>
-    <div class="location"><span>LOCATION</span><b id="place">Vidhana Soudha, Bengaluru</b><small id="coords">13.0012° N, 77.59060° E</small></div>
+
+  <!-- Top Navigation & Controls -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>Real Earth Explorer</h1>
+      <p>Satellite terrain, real nature & iconic architecture</p>
+    </div>
+
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search places..." autocomplete="off" />
+      </div>
+
+      <div class="btn-group" id="categoryFilters">
+        <button class="btn active" data-filter="all">All</button>
+        <button class="btn" data-filter="nature">Nature</button>
+        <button class="btn" data-filter="building">Buildings</button>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn accent" id="addPinBtn">+ Add Pin</button>
+        <button class="btn" id="resetViewBtn" title="Reset Map View">Reset</button>
+      </div>
+    </div>
   </header>
-  <div class="help"><b>WASD / ARROWS</b> Move <span>•</span> <b>SHIFT</b> Sprint <span>•</span> <b>E</b> Vehicle <span>•</span> <b>H</b> Damage <span>•</span> <b>R</b> Reset</div>
-  <div class="status" id="status">Loading real map tiles…</div>
-  <div class="player-hud">
-    <div><span>Health</span><b id="health">100%</b></div>
-    <div><span>Cash</span><b id="cash">$250</b></div>
+
+  <!-- Map Layer Switcher -->
+  <div class="layer-switch" id="layerSwitch">
+    <button class="layer-btn active" data-layer="satellite">Satellite</button>
+    <button class="layer-btn" data-layer="terrain">Terrain</button>
+    <button class="layer-btn" data-layer="street">Street</button>
   </div>
-  <button id="vehicle-action" class="vehicle-action" type="button">Enter vehicle</button>
-  <div class="mobile-controls" aria-label="Touch movement controls">
-    <button data-key="w" class="up">▲</button>
-    <button data-key="a" class="left">◀</button>
-    <button data-key="s" class="down">▼</button>
-    <button data-key="d" class="right">▶</button>
+
+  <!-- Add Pin Helper Banner -->
+  <div class="pin-banner hidden" id="pinBanner">
+    Click anywhere on the map to place a custom real-world pin.
+    <button id="cancelPinBtn">Cancel</button>
   </div>
-  <div class="attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a></div>
-  <script type="module" src="game.js"></script>
+
+  <!-- Main Map Container -->
+  <main id="map"></main>
+
+  <!-- Places Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span id="placeCount">0 places</span>
+      <button class="link-btn" id="clearCustomBtn" title="Remove saved custom pins">Clear Custom</button>
+    </div>
+    <div class="place-list" id="placeList"></div>
+  </aside>
+
+  <!-- Custom Place Modal -->
+  <div class="modal-backdrop hidden" id="pinModal">
+    <div class="modal">
+      <h2>Add Real Place</h2>
+      <p class="coords-preview" id="coordsPreview">Lat: 0, Lng: 0</p>
+
+      <form id="pinForm">
+        <label>
+          Place Name
+          <input type="text" id="pinName" required placeholder="e.g. Cubbon Park" />
+        </label>
+
+        <label>
+          Category
+          <select id="pinCategory">
+            <option value="nature">Nature</option>
+            <option value="building">Building</option>
+          </select>
+        </label>
+
+        <label>
+          Description
+          <textarea id="pinDesc" rows="3" required placeholder="Short description of this place..."></textarea>
+        </label>
+
+        <label>
+          Image URL (optional)
+          <input type="url" id="pinImage" placeholder="https://example.com/photo.jpg" />
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="btn" id="closeModalBtn">Cancel</button>
+          <button type="submit" class="btn accent">Save Place</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
