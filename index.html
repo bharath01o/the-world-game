@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Real Earth Explorer — Nature & Buildings</title>
+  <title>Real Earth Explorer — 3D Buildings</title>
 
-  <!-- Leaflet CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- MapLibre GL CSS -->
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <!-- Top Navigation & Controls -->
+  <!-- Top Controls -->
   <header class="topbar">
     <div class="brand">
-      <h1>Real Earth Explorer</h1>
-      <p>Satellite terrain, real nature & iconic architecture</p>
+      <h1>Real Earth Explorer 3D</h1>
+      <p>Tilt with two fingers / right-drag to see 3D buildings</p>
     </div>
 
     <div class="controls">
@@ -31,25 +31,24 @@
 
       <div class="btn-group">
         <button class="btn accent" id="addPinBtn">+ Add Pin</button>
-        <button class="btn" id="resetViewBtn" title="Reset Map View">Reset</button>
+        <button class="btn" id="resetViewBtn">Reset</button>
       </div>
     </div>
   </header>
 
-  <!-- Map Layer Switcher -->
+  <!-- Map Style Switcher -->
   <div class="layer-switch" id="layerSwitch">
-    <button class="layer-btn active" data-layer="satellite">Satellite</button>
-    <button class="layer-btn" data-layer="terrain">Terrain</button>
-    <button class="layer-btn" data-layer="street">Street</button>
+    <button class="layer-btn active" data-layer="buildings3d">3D Buildings</button>
+    <button class="layer-btn" data-layer="satellite">Satellite</button>
   </div>
 
   <!-- Add Pin Helper Banner -->
   <div class="pin-banner hidden" id="pinBanner">
-    Click anywhere on the map to place a custom real-world pin.
+    Click anywhere on the map to drop a pin.
     <button id="cancelPinBtn">Cancel</button>
   </div>
 
-  <!-- Main Map Container -->
+  <!-- 3D Map Container -->
   <main id="map"></main>
 
   <!-- Custom Place Modal -->
@@ -61,20 +60,20 @@
       <form id="pinForm">
         <label>
           Place Name
-          <input type="text" id="pinName" required placeholder="e.g. Cubbon Park" />
+          <input type="text" id="pinName" required placeholder="e.g. UB City" />
         </label>
 
         <label>
           Category
           <select id="pinCategory">
-            <option value="nature">Nature</option>
             <option value="building">Building</option>
+            <option value="nature">Nature</option>
           </select>
         </label>
 
         <label>
           Description
-          <textarea id="pinDesc" rows="3" required placeholder="Short description of this place..."></textarea>
+          <textarea id="pinDesc" rows="3" required placeholder="Short description..."></textarea>
         </label>
 
         <label>
@@ -90,8 +89,8 @@
     </div>
   </div>
 
-  <!-- Leaflet JS -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- MapLibre GL JS -->
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
