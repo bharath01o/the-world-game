@@ -3,26 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>APEX 3D - Realistic Open World</title>
+  <title>APEX 3D - Open World Car Game</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- 3D Canvas Container -->
   <div id="game-container"></div>
 
-  <!-- Start Screen -->
+  <!-- Portrait / Rotate Device Warning -->
+  <div id="rotate-warning" class="rotate-overlay">
+    <div class="rotate-card">
+      <div class="phone-icon">📱</div>
+      <h2>PLEASE ROTATE YOUR DEVICE</h2>
+      <p>APEX 3D is designed to be played in <strong>Landscape Mode</strong>.</p>
+    </div>
+  </div>
+
+  <!-- Start Screen Overlay -->
   <div id="start-screen" class="overlay">
     <div class="menu-card">
       <h1>APEX 3D</h1>
-      <p class="subtitle">OPEN WORLD CITY DRIVE</p>
+      <p class="subtitle">OPEN WORLD DRIVING</p>
       <div class="controls-guide">
-        <div><span>W / ↑</span> Gas</div>
-        <div><span>S / ↓</span> Brake / Rev</div>
+        <div><span>W / ↑</span> Accelerate</div>
+        <div><span>S / ↓</span> Brake / Reverse</div>
         <div><span>A D / ← →</span> Steer</div>
         <div><span>SHIFT</span> Nitro Boost</div>
-        <div><span>SPACE</span> Drift</div>
-        <div><span>C</span> Camera View</div>
+        <div><span>SPACE</span> Handbrake Drift</div>
+        <div><span>C</span> Switch Camera</div>
       </div>
-      <button id="start-btn" class="primary-btn">START ENGINE (WITH SOUND)</button>
+      <button id="start-btn" class="primary-btn">START ENGINE</button>
     </div>
   </div>
 
@@ -40,11 +50,11 @@
     </div>
 
     <div class="hud-top-right">
-      <button id="sound-btn" class="hud-btn" title="Toggle Sound">🔊 ON</button>
-      <button id="cam-btn" class="hud-btn" title="Switch Camera (C)">3RD PERSON</button>
-      <button id="reset-btn" class="hud-btn" title="Reset Car (R)">RESET</button>
+      <button id="cam-btn" class="hud-btn" title="Switch Camera (C)">CAM</button>
+      <button id="reset-btn" class="hud-btn" title="Reset Car Position (R)">RESET</button>
     </div>
 
+    <!-- Speedometer & Nitro Gauge -->
     <div class="hud-bottom-right">
       <div class="nitro-container">
         <span class="label">NITRO</span>
@@ -58,7 +68,7 @@
       </div>
     </div>
 
-    <!-- Mobile Touch Controls -->
+    <!-- Mobile / On-Screen Controls -->
     <div class="touch-controls">
       <div class="touch-left">
         <button id="btn-left" class="ctrl-btn">◀</button>
@@ -66,13 +76,13 @@
       </div>
       <div class="touch-right">
         <button id="btn-nitro" class="ctrl-btn nitro-btn">⚡</button>
-        <button id="btn-drift" class="ctrl-btn drift-btn">DRIFT</button>
-        <button id="btn-brake" class="ctrl-btn brake-btn">BRK</button>
+        <button id="btn-brake" class="ctrl-btn brake-btn">BRAKE</button>
         <button id="btn-gas" class="ctrl-btn gas-btn">GAS</button>
       </div>
     </div>
   </div>
 
+  <!-- Three.js CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="script.js"></script>
 </body>
