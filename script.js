@@ -372,12 +372,22 @@ function spawnTraffic(count) {
   }
 }
 
-// Controls Setup (Keyboard + Touch)
+// Controls Setup (Keyboard + Touch + Landscape Fullscreen Lock)
 function setupControls() {
   document.getElementById('start-btn').addEventListener('click', () => {
     startScreen.classList.add('hidden');
     hud.classList.remove('hidden');
     isGameRunning = true;
+
+    // Request fullscreen & lock to landscape on supported mobile browsers
+    const el = document.documentElement;
+    if (el.requestFullscreen) {
+      el.requestFullscreen().then(() => {
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      }).catch(() => {});
+    }
   });
 
   document.getElementById('cam-btn').addEventListener('click', () => {
