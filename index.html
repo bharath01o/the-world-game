@@ -2,95 +2,79 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Real Earth Explorer — 3D Buildings</title>
-
-  <!-- MapLibre GL CSS -->
-  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3D Open World Car Simulator</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- 3D Canvas Container -->
+  <div id="game-container"></div>
 
-  <!-- Top Controls -->
-  <header class="topbar">
-    <div class="brand">
-      <h1>Real Earth Explorer 3D</h1>
-      <p>Tilt with two fingers / right-drag to see 3D buildings</p>
+  <!-- Start Screen Overlay -->
+  <div id="start-screen" class="overlay">
+    <div class="menu-card">
+      <h1>APEX 3D</h1>
+      <p class="subtitle">OPEN WORLD DRIVING</p>
+      <div class="controls-guide">
+        <div><span>W / ↑</span> Accelerate</div>
+        <div><span>S / ↓</span> Brake / Reverse</div>
+        <div><span>A D / ← →</span> Steer</div>
+        <div><span>SHIFT</span> Nitro Boost</div>
+        <div><span>SPACE</span> Handbrake Drift</div>
+        <div><span>C</span> Switch Camera</div>
+      </div>
+      <button id="start-btn" class="primary-btn">START ENGINE</button>
     </div>
-
-    <div class="controls">
-      <div class="search-box">
-        <input type="text" id="searchInput" placeholder="Search places..." autocomplete="off" />
-      </div>
-
-      <div class="btn-group" id="categoryFilters">
-        <button class="btn active" data-filter="all">All</button>
-        <button class="btn" data-filter="nature">Nature</button>
-        <button class="btn" data-filter="building">Buildings</button>
-      </div>
-
-      <div class="btn-group">
-        <button class="btn accent" id="addPinBtn">+ Add Pin</button>
-        <button class="btn" id="resetViewBtn">Reset</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Map Style Switcher -->
-  <div class="layer-switch" id="layerSwitch">
-    <button class="layer-btn active" data-layer="buildings3d">3D Buildings</button>
-    <button class="layer-btn" data-layer="satellite">Satellite</button>
   </div>
 
-  <!-- Add Pin Helper Banner -->
-  <div class="pin-banner hidden" id="pinBanner">
-    Click anywhere on the map to drop a pin.
-    <button id="cancelPinBtn">Cancel</button>
-  </div>
+  <!-- In-Game HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top-left">
+      <div class="stat-box">
+        <span class="label">SCORE</span>
+        <span id="score-val" class="value">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="label">COINS</span>
+        <span id="coins-val" class="value gold">0</span>
+      </div>
+    </div>
 
-  <!-- 3D Map Container -->
-  <main id="map"></main>
+    <div class="hud-top-right">
+      <button id="cam-btn" class="hud-btn" title="Switch Camera (C)">CAM</button>
+      <button id="reset-btn" class="hud-btn" title="Reset Car Position (R)">RESET</button>
+    </div>
 
-  <!-- Custom Place Modal -->
-  <div class="modal-backdrop hidden" id="pinModal">
-    <div class="modal">
-      <h2>Add Real Place</h2>
-      <p class="coords-preview" id="coordsPreview">Lat: 0, Lng: 0</p>
-
-      <form id="pinForm">
-        <label>
-          Place Name
-          <input type="text" id="pinName" required placeholder="e.g. UB City" />
-        </label>
-
-        <label>
-          Category
-          <select id="pinCategory">
-            <option value="building">Building</option>
-            <option value="nature">Nature</option>
-          </select>
-        </label>
-
-        <label>
-          Description
-          <textarea id="pinDesc" rows="3" required placeholder="Short description..."></textarea>
-        </label>
-
-        <label>
-          Image URL (optional)
-          <input type="url" id="pinImage" placeholder="https://example.com/photo.jpg" />
-        </label>
-
-        <div class="modal-actions">
-          <button type="button" class="btn" id="closeModalBtn">Cancel</button>
-          <button type="submit" class="btn accent">Save Place</button>
+    <!-- Speedometer & Nitro Gauge -->
+    <div class="hud-bottom-right">
+      <div class="nitro-container">
+        <span class="label">NITRO</span>
+        <div class="nitro-bar-bg">
+          <div id="nitro-fill"></div>
         </div>
-      </form>
+      </div>
+      <div class="speedo">
+        <span id="speed-val">0</span>
+        <span class="unit">KM/H</span>
+      </div>
+    </div>
+
+    <!-- Mobile / On-Screen Controls -->
+    <div class="touch-controls">
+      <div class="touch-left">
+        <button id="btn-left" class="ctrl-btn">◀</button>
+        <button id="btn-right" class="ctrl-btn">▶</button>
+      </div>
+      <div class="touch-right">
+        <button id="btn-nitro" class="ctrl-btn nitro-btn">⚡</button>
+        <button id="btn-brake" class="ctrl-btn brake-btn">BRAKE</button>
+        <button id="btn-gas" class="ctrl-btn gas-btn">GAS</button>
+      </div>
     </div>
   </div>
 
-  <!-- MapLibre GL JS -->
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="game.js"></script>
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
